@@ -25,6 +25,11 @@ const envSchema = z.object({
     .default('http://localhost:5173')
     .transform((value) => toOriginList(value)),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  // Rate limits are part of the spec (auth 10/min, global 100/min). They are
+  // optional env vars so tests and deployments can tune them without code changes.
+  RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().positive().default(60),
+  RATE_LIMIT_GLOBAL_MAX: z.coerce.number().int().positive().default(100),
+  RATE_LIMIT_AUTH_MAX: z.coerce.number().int().positive().default(10),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -80,3 +80,25 @@ written outside the API, but it would change the schema contract, so it was not 
 to the same content instead of duplicating six tasks every time. The admin password is read
 from `SEED_ADMIN_PASSWORD` and the seed refuses to run without it, so no credentials are
 committed.
+
+## D12 — Rate limit windows come from optional env vars with spec defaults
+
+Part 0.5 fixes the limits (10 req/min on auth, 100 req/min globally) but the `.env.example`
+block is part of the contract, so three optional variables were added instead of new required
+ones: `RATE_LIMIT_WINDOW_SECONDS`, `RATE_LIMIT_AUTH_MAX` and `RATE_LIMIT_GLOBAL_MAX`, defaulting
+to 60/10/100. The tests override them through `createTestApp({ env })`, which is also how a
+low-limit 429 test runs without waiting a minute.
+
+## D13 — The global limiter covers `/api/v1` and leaves the probes alone
+
+Health checks are polled by the platform every few seconds; throttling them would turn a busy
+service into a restart loop. The global limiter is therefore mounted on `/api/v1` only. The
+auth limiter additionally wraps `/api/v1/auth`, so login brute-force attempts are stopped well
+before a normal client gets close to the global budget.
+
+## D14 — Oversized bodies get their own status
+
+`express.json({ limit: '100kb' })` rejects a large payload with `entity.too.large`. That maps to
+`413 PAYLOAD_TOO_LARGE` rather than a generic 500, so the client learns what to fix. The code is
+a documented extension of the list in part 0.4; the envelope shape is unchanged.
+

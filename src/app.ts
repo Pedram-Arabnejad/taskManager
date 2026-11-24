@@ -1,11 +1,14 @@
 import { randomUUID } from 'node:crypto';
 
+import cors from 'cors';
 import express, { type Express } from 'express';
+import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 
 import type { AppContainer } from './container';
 import { errorHandler } from './presentation/http/middlewares/error-handler';
 import { notFoundHandler } from './presentation/http/middlewares/not-found';
+import { createRateLimiter } from './presentation/http/middlewares/rate-limit';
 import { requestId } from './presentation/http/middlewares/request-id';
 import { createAdminRouter } from './presentation/http/routes/admin.routes';
 import { createAuthRouter } from './presentation/http/routes/auth.routes';
@@ -22,10 +25,13 @@ const API_PREFIX = '/api/v1';
  * which is what makes supertest based integration tests possible.
  *
  * Middleware order (part 1.9 of the spec):
- * request-id -> logger -> body parser -> routes -> not-found -> error-handler
+ * request-id -> logger -> helmet -> cors -> body parser -> rate limit
+ * -> routes -> not-found -> error-handler
  */
 export function createApp(container: AppContainer): Express {
   const app = express();
+  const { env } = container;
+  const windowMs = env.RATE_LIMIT_WINDOW_SECONDS * 1000;
 
   app.disable('x-powered-by');
   app.use(requestId);
@@ -45,12 +51,20 @@ export function createApp(container: AppContainer): Express {
       },
     }),
   );
+  app.use(helmet());
+  app.use(cors({ origin: env.CORS_ORIGINS, credentials: true }));
   app.use(express.json({ limit: BODY_LIMIT }));
+
+  const globalLimiter = createRateLimiter({ windowMs, limit: env.RATE_LIMIT_GLOBAL_MAX });
+  const authLimiter = createRateLimiter({ windowMs, limit: env.RATE_LIMIT_AUTH_MAX });
 
   app.use(HEALTH_PATH, createHealthRouter(container.healthProbe));
 
+  app.use(API_PREFIX, globalLimiter);
+
   app.use(
     `${API_PREFIX}/auth`,
+    authLimiter,
     createAuthRouter({
       controller: container.authController,
       authenticate: container.authenticate,

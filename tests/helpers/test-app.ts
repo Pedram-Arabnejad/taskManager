@@ -7,6 +7,7 @@ import {
   createContainer,
   type AppContainer,
 } from '../../src/container';
+import type { Env } from '../../src/config/env';
 import { Role } from '../../src/domain/entities/user';
 import { createApp } from '../../src/app';
 import { FakePasswordHasher } from '../fakes/fake-password-hasher';
@@ -26,8 +27,13 @@ export interface TestApp {
   issueToken(role?: Role): { token: string; userId: string };
 }
 
+export interface TestAppOptions {
+  /** Overrides merged over the env validated from `tests/helpers/env.setup.ts`. */
+  readonly env?: Partial<Env>;
+}
+
 /** Full HTTP stack with in-memory adapters, so endpoint tests need no database. */
-export function createTestApp(): TestApp {
+export function createTestApp(options: TestAppOptions = {}): TestApp {
   const base = createContainer();
   const users = new InMemoryUserRepository();
   const projects = new InMemoryProjectRepository();
@@ -38,6 +44,7 @@ export function createTestApp(): TestApp {
 
   const container: AppContainer = {
     ...base,
+    env: { ...base.env, ...options.env },
     users,
     projects,
     tasks,

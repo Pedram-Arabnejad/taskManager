@@ -1,11 +1,7 @@
 import type { Request, Response } from 'express';
 
+import { sendError } from '../respond-error';
+
 export function notFoundHandler(req: Request, res: Response): void {
-  res.status(404).json({
-    error: {
-      code: 'NOT_FOUND',
-      message: `Route ${req.method} ${req.originalUrl} does not exist`,
-      requestId: req.requestId,
-    },
-  });
+  sendError(res, 404, 'NOT_FOUND', `Route ${req.method} ${req.originalUrl} does not exist`);
 }

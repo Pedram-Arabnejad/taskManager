@@ -11,6 +11,9 @@ const testEnvironment: Record<string, string> = {
   REFRESH_TOKEN_TTL_DAYS: '7',
   CORS_ORIGINS: 'http://localhost:5173',
   LOG_LEVEL: 'silent',
+  RATE_LIMIT_WINDOW_SECONDS: '60',
+  RATE_LIMIT_GLOBAL_MAX: '1000',
+  RATE_LIMIT_AUTH_MAX: '100',
 };
 
 for (const [key, value] of Object.entries(testEnvironment)) {
