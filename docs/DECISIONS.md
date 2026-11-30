@@ -102,3 +102,34 @@ before a normal client gets close to the global budget.
 `413 PAYLOAD_TOO_LARGE` rather than a generic 500, so the client learns what to fix. The code is
 a documented extension of the list in part 0.4; the envelope shape is unchanged.
 
+## D15 — The Prisma CLI is a production dependency
+
+The container entrypoint runs `prisma migrate deploy` before starting the server, so the CLI must
+survive `pnpm prune --prod`. It therefore sits in `dependencies` rather than `devDependencies`
+(one of the few places where the spec's dependency split is bent to make a deploy work).
+
+## D16 — OpenAPI lives next to the routes and is copied by the build
+
+The spec puts the document at `src/presentation/http/openapi/openapi.yaml`. `tsc` only emits
+JavaScript, so `scripts/copy-static.mjs` copies the YAML into `dist/` after the build;
+`docs.routes.ts` resolves it relative to `__dirname`, which works for `tsx` in development and
+for the compiled image alike. Swagger UI reads the file through `/docs/openapi.yaml`, so there is
+no second copy of the spec to drift.
+
+## D17 — Coverage gates are split by layer
+
+`jest.coverage.config.ts` enforces 70% overall and, as separate path thresholds, 85% on
+`src/domain/` and `src/application/`, exactly as part 1.11 requires. A drop in either core layer
+fails the run even when the overall number still looks healthy.
+
+## D18 — Repository tests run against a real Postgres, in their own Jest project
+
+The Prisma repositories are tested in `tests/database/*.db-spec.ts` (Jest project `database`,
+`pnpm test:db`) against the database named by `DATABASE_URL` with migrations applied
+(`pnpm prisma:deploy`). Each test truncates all tables first, and the suites run with
+`--runInBand`, so no test depends on another's data. They cover create/find/update/delete,
+pagination, every task filter and sort, case-insensitive search, refresh-token rotation and
+bulk revocation, and the `ON DELETE CASCADE` rules from the schema. Mocking Prisma would only
+prove the mock; this proves the SQL. CI runs them inside `pnpm test:cov` against the
+`postgres:16` service container, after `prisma migrate deploy`, which also checks the committed
+migration (D8) on every push.
