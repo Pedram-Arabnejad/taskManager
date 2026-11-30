@@ -12,6 +12,7 @@ import { createRateLimiter } from './presentation/http/middlewares/rate-limit';
 import { requestId } from './presentation/http/middlewares/request-id';
 import { createAdminRouter } from './presentation/http/routes/admin.routes';
 import { createAuthRouter } from './presentation/http/routes/auth.routes';
+import { createDocsRouter } from './presentation/http/routes/docs.routes';
 import { createHealthRouter } from './presentation/http/routes/health.routes';
 import { createProjectRouter } from './presentation/http/routes/project.routes';
 import { createTaskRouter } from './presentation/http/routes/task.routes';
@@ -59,6 +60,7 @@ export function createApp(container: AppContainer): Express {
   const authLimiter = createRateLimiter({ windowMs, limit: env.RATE_LIMIT_AUTH_MAX });
 
   app.use(HEALTH_PATH, createHealthRouter(container.healthProbe));
+  app.use('/docs', createDocsRouter());
 
   app.use(API_PREFIX, globalLimiter);
 
