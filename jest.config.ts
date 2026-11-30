@@ -25,6 +25,12 @@ const config: Config = {
       displayName: 'integration',
       testMatch: ['<rootDir>/tests/integration/**/*.e2e-spec.ts'],
     },
+    {
+      // Prisma repositories against a real Postgres (DATABASE_URL, migrations applied)
+      ...shared,
+      displayName: 'database',
+      testMatch: ['<rootDir>/tests/database/**/*.db-spec.ts'],
+    },
   ],
 };
 
