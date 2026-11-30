@@ -18,7 +18,8 @@ interface SeedTask {
 const DEMO_PROJECTS: Array<{ name: string; description: string; tasks: SeedTask[] }> = [
   {
     name: 'Portfolio backend',
-    description: 'Three production-shaped services that show architecture decisions, not just CRUD.',
+    description:
+      'Three production-shaped services that show architecture decisions, not just CRUD.',
     tasks: [
       {
         title: 'Finish the TaskFlow API',

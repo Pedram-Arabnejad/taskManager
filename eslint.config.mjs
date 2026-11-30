@@ -108,7 +108,11 @@ export default tseslint.config(
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [layer('presentation', 'infrastructure/ must not import the presentation layer.')] },
+        {
+          patterns: [
+            layer('presentation', 'infrastructure/ must not import the presentation layer.'),
+          ],
+        },
       ],
     },
   },
@@ -123,7 +127,8 @@ export default tseslint.config(
           patterns: [
             {
               group: ['@prisma/client', 'prisma', '**/infrastructure/repositories/**'],
-              message: 'Controllers must never touch repositories; call an application use case instead.',
+              message:
+                'Controllers must never touch repositories; call an application use case instead.',
             },
           ],
         },

@@ -38,7 +38,9 @@ export class EnvValidationError extends Error {
   readonly issues: string[];
 
   constructor(issues: string[]) {
-    super(`Invalid environment configuration:\n${issues.map((issue) => `  - ${issue}`).join('\n')}`);
+    super(
+      `Invalid environment configuration:\n${issues.map((issue) => `  - ${issue}`).join('\n')}`,
+    );
     this.name = 'EnvValidationError';
     this.issues = issues;
   }
@@ -61,7 +63,9 @@ function loadEnv(): Env {
     return parseEnv(process.env);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    process.stderr.write(`\n${message}\n\nFix your .env file (see .env.example) and start again.\n\n`);
+    process.stderr.write(
+      `\n${message}\n\nFix your .env file (see .env.example) and start again.\n\n`,
+    );
     process.exit(1);
   }
 }

@@ -1,10 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { Role, User } from '../../../src/domain/entities/user';
-import {
-  CannotChangeOwnRoleError,
-  NotFoundError,
-} from '../../../src/domain/errors/domain-errors';
+import { CannotChangeOwnRoleError, NotFoundError } from '../../../src/domain/errors/domain-errors';
 import { Email } from '../../../src/domain/value-objects/email';
 import { ChangeUserRole } from '../../../src/application/use-cases/admin/change-user-role';
 import { ListUsers } from '../../../src/application/use-cases/admin/list-users';

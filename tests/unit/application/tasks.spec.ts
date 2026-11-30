@@ -10,7 +10,9 @@ import { createProjectsTasksFixture, DEFAULT_PAGE } from '../../helpers/projects
 const OWNER = randomUUID();
 const STRANGER = randomUUID();
 
-async function ownedProject(fixture: ReturnType<typeof createProjectsTasksFixture>): Promise<string> {
+async function ownedProject(
+  fixture: ReturnType<typeof createProjectsTasksFixture>,
+): Promise<string> {
   const project = await fixture.createProject.execute({ ownerId: OWNER, name: 'Mine' });
 
   return project.id;
@@ -46,8 +48,18 @@ describe('task use cases', () => {
   it('should filter tasks by status and sort them by priority when asked', async () => {
     const fixture = createProjectsTasksFixture();
     const projectId = await ownedProject(fixture);
-    await fixture.createTask.execute({ projectId, ownerId: OWNER, title: 'low', priority: TaskPriority.LOW });
-    await fixture.createTask.execute({ projectId, ownerId: OWNER, title: 'high', priority: TaskPriority.HIGH });
+    await fixture.createTask.execute({
+      projectId,
+      ownerId: OWNER,
+      title: 'low',
+      priority: TaskPriority.LOW,
+    });
+    await fixture.createTask.execute({
+      projectId,
+      ownerId: OWNER,
+      title: 'high',
+      priority: TaskPriority.HIGH,
+    });
 
     const page = await fixture.listTasks.execute({
       projectId,
@@ -97,7 +109,11 @@ describe('task use cases', () => {
     const fixture = createProjectsTasksFixture();
     const projectId = await ownedProject(fixture);
     const task = await fixture.createTask.execute({ projectId, ownerId: OWNER, title: 'Mine' });
-    await fixture.changeTaskStatus.execute({ taskId: task.id, ownerId: OWNER, status: TaskStatus.IN_PROGRESS });
+    await fixture.changeTaskStatus.execute({
+      taskId: task.id,
+      ownerId: OWNER,
+      status: TaskStatus.IN_PROGRESS,
+    });
 
     const done = await fixture.changeTaskStatus.execute({
       taskId: task.id,

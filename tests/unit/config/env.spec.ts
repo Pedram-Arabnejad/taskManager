@@ -35,7 +35,9 @@ describe('parseEnv', () => {
   });
 
   it('should reject an access secret shorter than 32 characters', () => {
-    expect(() => parseEnv({ ...baseEnv, JWT_ACCESS_SECRET: 'too-short' })).toThrow(EnvValidationError);
+    expect(() => parseEnv({ ...baseEnv, JWT_ACCESS_SECRET: 'too-short' })).toThrow(
+      EnvValidationError,
+    );
     expect(() => parseEnv({ ...baseEnv, JWT_ACCESS_SECRET: 'too-short' })).toThrow(
       /JWT_ACCESS_SECRET/,
     );

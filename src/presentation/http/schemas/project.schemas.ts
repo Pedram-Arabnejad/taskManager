@@ -8,11 +8,7 @@ export const createProjectBodySchema = z.strictObject({
     .trim()
     .min(1, 'Name is required')
     .max(100, 'Name must be at most 100 characters'),
-  description: z
-    .string()
-    .trim()
-    .max(1000, 'Description must be at most 1000 characters')
-    .nullish(),
+  description: z.string().trim().max(1000, 'Description must be at most 1000 characters').nullish(),
 });
 
 export const updateProjectBodySchema = z

@@ -12,7 +12,12 @@ async function seedUser(
   role: Role,
 ): Promise<User> {
   return users.create(
-    User.create({ email: Email.create(email), passwordHash: 'hashed:secret', name: 'Someone', role }),
+    User.create({
+      email: Email.create(email),
+      passwordHash: 'hashed:secret',
+      name: 'Someone',
+      role,
+    }),
   );
 }
 

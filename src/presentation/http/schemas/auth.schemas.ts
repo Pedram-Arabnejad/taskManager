@@ -23,7 +23,11 @@ const strongPasswordSchema = z
 export const registerBodySchema = z.strictObject({
   email: emailSchema,
   password: strongPasswordSchema,
-  name: z.string().trim().min(1, 'Name is required').max(120, 'Name must be at most 120 characters'),
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Name is required')
+    .max(120, 'Name must be at most 120 characters'),
 });
 
 export const loginBodySchema = z.strictObject({

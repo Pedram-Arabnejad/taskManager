@@ -8,11 +8,7 @@ function authHeader(token: string): string {
   return `Bearer ${token}`;
 }
 
-async function createProject(
-  testApp: TestApp,
-  token: string,
-  name = 'Portfolio',
-): Promise<string> {
+async function createProject(testApp: TestApp, token: string, name = 'Portfolio'): Promise<string> {
   const response = await request(testApp.app)
     .post(`${API}/projects`)
     .set('authorization', authHeader(token))

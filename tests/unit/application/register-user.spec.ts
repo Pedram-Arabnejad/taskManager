@@ -1,5 +1,8 @@
 import { Role } from '../../../src/domain/entities/user';
-import { EmailAlreadyExistsError, InvalidEmailError } from '../../../src/domain/errors/domain-errors';
+import {
+  EmailAlreadyExistsError,
+  InvalidEmailError,
+} from '../../../src/domain/errors/domain-errors';
 import { createAuthFixture, VALID_REGISTRATION } from '../../helpers/auth-fixture';
 
 describe('RegisterUser', () => {

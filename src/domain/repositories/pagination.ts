@@ -15,13 +15,13 @@ export interface Page<T> {
   limit: number;
 }
 
-export function normalizePageRequest(request?: {
-  page?: number;
-  limit?: number;
-}): PageRequest {
+export function normalizePageRequest(request?: { page?: number; limit?: number }): PageRequest {
   const page = Math.max(DEFAULT_PAGE, Math.trunc(request?.page ?? DEFAULT_PAGE));
   const rawLimit = Math.trunc(request?.limit ?? DEFAULT_LIMIT);
-  const limit = Math.min(MAX_LIMIT, Math.max(1, Number.isFinite(rawLimit) ? rawLimit : DEFAULT_LIMIT));
+  const limit = Math.min(
+    MAX_LIMIT,
+    Math.max(1, Number.isFinite(rawLimit) ? rawLimit : DEFAULT_LIMIT),
+  );
 
   return { page, limit };
 }

@@ -13,7 +13,10 @@ export interface PaginatedResponse<T> {
 }
 
 /** Spec 0.3: every list answers `{ data, meta: { page, limit, total, totalPages } }`. */
-export function toPaginatedResponse<T, R>(page: Page<T>, map: (item: T) => R): PaginatedResponse<R> {
+export function toPaginatedResponse<T, R>(
+  page: Page<T>,
+  map: (item: T) => R,
+): PaginatedResponse<R> {
   return {
     data: page.items.map(map),
     meta: {

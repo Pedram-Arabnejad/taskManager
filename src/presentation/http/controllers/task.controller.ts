@@ -12,11 +12,7 @@ import { toPaginatedResponse } from '../presenters/page.presenter';
 import { toTaskResponse } from '../presenters/task.presenter';
 import { requireAuth } from '../require-auth';
 import type { ListTasksQuery } from '../schemas/pagination.schemas';
-import type {
-  ChangeTaskStatusBody,
-  CreateTaskBody,
-  UpdateTaskBody,
-} from '../schemas/task.schemas';
+import type { ChangeTaskStatusBody, CreateTaskBody, UpdateTaskBody } from '../schemas/task.schemas';
 
 export interface TaskControllerDependencies {
   createTask: CreateTask;

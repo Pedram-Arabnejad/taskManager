@@ -57,7 +57,10 @@ function normalizeTitle(raw: string): string {
 
   if (title.length === 0 || title.length > TASK_TITLE_MAX_LENGTH) {
     throw new ValidationError('Task title is invalid', [
-      { field: 'title', message: `Title must be between 1 and ${TASK_TITLE_MAX_LENGTH} characters` },
+      {
+        field: 'title',
+        message: `Title must be between 1 and ${TASK_TITLE_MAX_LENGTH} characters`,
+      },
     ]);
   }
 
@@ -217,7 +220,10 @@ export class Task {
       input.dueDate === undefined
     ) {
       throw new ValidationError('Nothing to update', [
-        { field: 'body', message: 'Provide at least one of title, description, priority or dueDate' },
+        {
+          field: 'body',
+          message: 'Provide at least one of title, description, priority or dueDate',
+        },
       ]);
     }
 

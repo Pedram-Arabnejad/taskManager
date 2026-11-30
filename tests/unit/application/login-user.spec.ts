@@ -33,7 +33,9 @@ describe('LoginUser', () => {
 
     const stored = [...fixture.refreshTokens.items.values()];
     expect(stored).toHaveLength(1);
-    expect(stored[0]?.tokenHash).toBe(fixture.tokenService.hashRefreshToken(result.tokens.refreshToken));
+    expect(stored[0]?.tokenHash).toBe(
+      fixture.tokenService.hashRefreshToken(result.tokens.refreshToken),
+    );
     expect(stored[0]?.tokenHash).not.toBe(result.tokens.refreshToken);
   });
 
@@ -49,7 +51,10 @@ describe('LoginUser', () => {
     const fixture = await registeredFixture();
 
     await expect(
-      fixture.loginUser.execute({ email: 'nobody@example.com', password: VALID_REGISTRATION.password }),
+      fixture.loginUser.execute({
+        email: 'nobody@example.com',
+        password: VALID_REGISTRATION.password,
+      }),
     ).rejects.toThrow(InvalidCredentialsError);
   });
 
