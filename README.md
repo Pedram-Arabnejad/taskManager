@@ -21,7 +21,8 @@ control, with layer boundaries enforced by ESLint.
   100 kb body limit, and one documented error envelope for every failure.
 - Liveness and readiness probes (`/health`, `/health/ready`).
 - Swagger UI at `/docs`, generated from the committed `openapi.yaml`.
-- 158 tests: domain and use cases against in-memory fakes, plus HTTP suites through supertest.
+- 183 tests: domain and use cases against in-memory fakes, HTTP suites through supertest, and the
+  Prisma repositories against a real Postgres.
 
 ## Architecture
 
