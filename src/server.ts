@@ -6,6 +6,7 @@ import { createContainer } from './container';
 import { logger } from './infrastructure/logging/logger';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
+const TOKEN_PURGE_INTERVAL_MS = 60 * 60 * 1000;
 
 const container = createContainer();
 const app = createApp(container);
@@ -14,8 +15,27 @@ const server: Server = app.listen(env.PORT, () => {
   logger.info({ port: env.PORT, nodeEnv: env.NODE_ENV }, 'taskflow api started');
 });
 
+/** Expired refresh tokens are useless; delete them so the table does not grow forever. */
+function purgeExpiredRefreshTokens(): void {
+  container.refreshTokens
+    .deleteExpired()
+    .then((removed) => {
+      if (removed > 0) {
+        logger.info({ removed }, 'purged expired refresh tokens');
+      }
+    })
+    .catch((error: unknown) => {
+      logger.error({ err: error }, 'failed to purge expired refresh tokens');
+    });
+}
+
+purgeExpiredRefreshTokens();
+const purgeTimer = setInterval(purgeExpiredRefreshTokens, TOKEN_PURGE_INTERVAL_MS);
+purgeTimer.unref();
+
 function shutdown(signal: NodeJS.Signals): void {
   logger.info({ signal }, 'shutdown requested');
+  clearInterval(purgeTimer);
 
   const forceExit = setTimeout(() => {
     logger.error({ signal }, 'graceful shutdown timed out, forcing exit');

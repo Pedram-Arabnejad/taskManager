@@ -6,6 +6,8 @@ import { z } from 'zod';
  * An invalid environment crashes the app with an explicit message instead of
  * failing later with an obscure runtime error.
  */
+const PLACEHOLDER_SECRET_PATTERN = /change[-_ ]?me|replace[-_ ]?me|placeholder|your[-_ ]?secret/i;
+
 function toOriginList(value: string): string[] {
   return value
     .split(',')
@@ -30,6 +32,9 @@ const envSchema = z.object({
   RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().positive().default(60),
   RATE_LIMIT_GLOBAL_MAX: z.coerce.number().int().positive().default(100),
   RATE_LIMIT_AUTH_MAX: z.coerce.number().int().positive().default(10),
+  // Number of reverse proxies in front of the app. 0 = none (the default), so the
+  // client address is the socket address and X-Forwarded-For is never trusted.
+  TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(0),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -53,6 +58,16 @@ export function parseEnv(source: NodeJS.ProcessEnv): Env {
     throw new EnvValidationError(
       result.error.issues.map((issue) => `${issue.path.join('.') || 'env'}: ${issue.message}`),
     );
+  }
+
+  // A copied example value must never sign production tokens.
+  if (
+    result.data.NODE_ENV === 'production' &&
+    PLACEHOLDER_SECRET_PATTERN.test(result.data.JWT_ACCESS_SECRET)
+  ) {
+    throw new EnvValidationError([
+      'JWT_ACCESS_SECRET: looks like a placeholder; set a random secret in production',
+    ]);
   }
 
   return result.data;

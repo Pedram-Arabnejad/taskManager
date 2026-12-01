@@ -107,7 +107,7 @@ docker compose up --build          # starts Postgres, runs migrations, starts th
 Optional demo data:
 
 ```bash
-docker compose exec app pnpm prisma:seed   # needs SEED_ADMIN_PASSWORD
+docker compose exec app pnpm prisma:seed   # needs SEED_ADMIN_PASSWORD and SEED_DEMO_PASSWORD
 ```
 
 Without Docker, run Postgres yourself, point `DATABASE_URL` at it, then:
@@ -211,6 +211,10 @@ Full list with rationale in [`docs/DECISIONS.md`](docs/DECISIONS.md). The short 
 - **Rate limit windows are optional env vars** — `RATE_LIMIT_*`, defaulting to the spec values.
 - **`/api/v1` is throttled, probes are not** — health polling must never turn into a restart loop.
 - **413 `PAYLOAD_TOO_LARGE`** — an extension of the documented code list for oversized bodies.
+- **Seed is guarded** — it refuses `NODE_ENV=production` and non-local database hosts, and both seed
+  passwords must be set explicitly (12+ characters, no placeholders).
+- **`TRUST_PROXY`** — number of reverse proxies in front of the API (default 0). Set it behind a
+  proxy or load balancer so rate limiting keys on the real client address.
 
 Known limitations, stated honestly:
 

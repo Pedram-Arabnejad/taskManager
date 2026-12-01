@@ -34,6 +34,7 @@ services:
       REFRESH_TOKEN_TTL_DAYS: ${REFRESH_TOKEN_TTL_DAYS:-7}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
       LOG_LEVEL: ${LOG_LEVEL:-info}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-Admin12345}
     ports:
       - '${PORT:-3000}:3000'
