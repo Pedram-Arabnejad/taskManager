@@ -98,4 +98,27 @@ describe('RefreshSession', () => {
       fixture.refreshSession.execute({ refreshToken: rotated.refreshToken }),
     ).rejects.toThrow(RefreshTokenReusedError);
   });
+
+  it('should let only one of two concurrent refreshes win and revoke every session', async () => {
+    const { fixture, userId, refreshToken } = await loggedInFixture();
+
+    const results = await Promise.allSettled([
+      fixture.refreshSession.execute({ refreshToken }),
+      fixture.refreshSession.execute({ refreshToken }),
+    ]);
+
+    const fulfilled = results.filter((result) => result.status === 'fulfilled');
+    const rejected = results.filter(
+      (result): result is PromiseRejectedResult => result.status === 'rejected',
+    );
+
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected).toHaveLength(1);
+    expect(rejected[0]?.reason).toBeInstanceOf(RefreshTokenReusedError);
+    expect(fixture.refreshTokens.revokeAllCalls).toContain(userId);
+
+    for (const token of fixture.refreshTokens.items.values()) {
+      expect(token.isRevoked()).toBe(true);
+    }
+  });
 });

@@ -76,6 +76,22 @@ describe('PrismaRefreshTokenRepository', () => {
     expect(reloaded?.replacedById).toBe(replacement.id);
   });
 
+  it('should let exactly one caller revoke an active token when several race for it', async () => {
+    const token = await tokens.create(issue());
+    const replacement = await tokens.create(issue());
+
+    const outcomes = await Promise.all(
+      Array.from({ length: 8 }, () => tokens.revokeIfActive(token.id, replacement.id)),
+    );
+
+    expect(outcomes.filter(Boolean)).toHaveLength(1);
+
+    const reloaded = await tokens.findByTokenHash(token.tokenHash);
+    expect(reloaded?.isRevoked()).toBe(true);
+    expect(reloaded?.replacedById).toBe(replacement.id);
+    expect(await tokens.revokeIfActive(token.id, null)).toBe(false);
+  });
+
   it('should revoke every active token of the user when reuse is detected', async () => {
     const first = await tokens.create(issue());
     const second = await tokens.create(issue());

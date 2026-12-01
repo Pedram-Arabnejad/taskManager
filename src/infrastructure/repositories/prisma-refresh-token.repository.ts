@@ -26,6 +26,20 @@ export class PrismaRefreshTokenRepository implements RefreshTokenRepository {
     });
   }
 
+  async revokeIfActive(
+    tokenId: string,
+    replacedById: string | null,
+    now: Date = new Date(),
+  ): Promise<boolean> {
+    // A single conditional UPDATE: only one of several concurrent callers sees count === 1.
+    const result = await this.prisma.refreshToken.updateMany({
+      where: { id: tokenId, revokedAt: null },
+      data: { revokedAt: now, replacedById },
+    });
+
+    return result.count === 1;
+  }
+
   async revokeAllForUser(userId: string): Promise<void> {
     await this.prisma.refreshToken.updateMany({
       where: { userId, revokedAt: null },

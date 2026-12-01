@@ -25,6 +25,22 @@ export class InMemoryRefreshTokenRepository implements RefreshTokenRepository {
     this.items.set(token.id, token);
   }
 
+  async revokeIfActive(
+    tokenId: string,
+    replacedById: string | null,
+    now: Date = new Date(),
+  ): Promise<boolean> {
+    const token = this.items.get(tokenId);
+
+    if (token === undefined || token.isRevoked()) {
+      return false;
+    }
+
+    token.revoke(replacedById, now);
+
+    return true;
+  }
+
   async revokeAllForUser(userId: string, now: Date = new Date()): Promise<void> {
     this.revokeAllCalls.push(userId);
 
