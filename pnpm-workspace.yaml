@@ -8,3 +8,12 @@ allowBuilds:
   '@prisma/engines': true
   # scarf only reports anonymous install statistics; there is no need to run it
   '@scarf/scarf': false
+
+# Patched versions of transitive dependencies flagged by `pnpm audit`.
+# cross-spawn comes via argon2 > cross-env (GHSA-ghv9-86vm-4v8m).
+# deepmerge-ts and effect come via prisma > @prisma/config (GHSA-ggr8-5vv4-36mx, GHSA-7589-6fvf-x4pw).
+# Remove an entry once the parent package ships the fix itself.
+overrides:
+  cross-spawn: '^7.1.0'
+  deepmerge-ts: '^8.0.0'
+  effect: '^3.22.1'
