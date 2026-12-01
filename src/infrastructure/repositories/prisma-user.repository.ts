@@ -1,6 +1,7 @@
-import type { Prisma, PrismaClient } from '@prisma/client';
+import { Prisma, type PrismaClient } from '@prisma/client';
 
 import type { User } from '../../domain/entities/user';
+import { EmailAlreadyExistsError } from '../../domain/errors/domain-errors';
 import { toPage, type Page } from '../../domain/repositories/pagination';
 import type { UserListQuery, UserRepository } from '../../domain/repositories/user.repository';
 import type { Email } from '../../domain/value-objects/email';
@@ -22,9 +23,19 @@ export class PrismaUserRepository implements UserRepository {
   }
 
   async create(user: User): Promise<User> {
-    const row = await this.prisma.user.create({ data: toUserCreateInput(user) });
+    try {
+      const row = await this.prisma.user.create({ data: toUserCreateInput(user) });
 
-    return toDomainUser(row);
+      return toDomainUser(row);
+    } catch (error) {
+      // Two concurrent registrations can both pass the application-level check;
+      // the unique index is the real guard, so surface it as the same 409.
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new EmailAlreadyExistsError();
+      }
+
+      throw error;
+    }
   }
 
   async update(user: User): Promise<User> {

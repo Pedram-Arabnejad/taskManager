@@ -35,6 +35,12 @@ export function createApp(container: AppContainer): Express {
   const windowMs = env.RATE_LIMIT_WINDOW_SECONDS * 1000;
 
   app.disable('x-powered-by');
+
+  if (env.TRUST_PROXY > 0) {
+    // Behind N reverse proxies, rate limits must key on the real client address.
+    app.set('trust proxy', env.TRUST_PROXY);
+  }
+
   app.use(requestId);
   app.use(
     pinoHttp({

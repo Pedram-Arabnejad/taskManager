@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { PrismaClient } from '@prisma/client';
 
 import { Role, User } from '../../src/domain/entities/user';
+import { EmailAlreadyExistsError } from '../../src/domain/errors/domain-errors';
 import { Email } from '../../src/domain/value-objects/email';
 import { PrismaUserRepository } from '../../src/infrastructure/repositories/prisma-user.repository';
 import { createTestPrismaClient, truncateAll } from '../helpers/database';
@@ -55,10 +56,12 @@ describe('PrismaUserRepository', () => {
     expect(found?.email.value).toBe('ali@example.com');
   });
 
-  it('should reject a second user when the email is already taken', async () => {
+  it('should reject a second user with EmailAlreadyExistsError when the email is already taken', async () => {
     await users.create(newUser('ali@example.com'));
 
-    await expect(users.create(newUser('ALI@example.com', 'Someone Else'))).rejects.toThrow();
+    await expect(users.create(newUser('ALI@example.com', 'Someone Else'))).rejects.toBeInstanceOf(
+      EmailAlreadyExistsError,
+    );
   });
 
   it('should persist the new role when a user is updated', async () => {

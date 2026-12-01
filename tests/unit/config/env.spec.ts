@@ -57,4 +57,24 @@ describe('parseEnv', () => {
   it('should reject an unknown LOG_LEVEL', () => {
     expect(() => parseEnv({ ...baseEnv, LOG_LEVEL: 'verbose' })).toThrow(/LOG_LEVEL/);
   });
+
+  it('should reject a placeholder JWT secret in production', () => {
+    const placeholder = 'change-me-change-me-change-me-change-me';
+
+    expect(() => parseEnv({ ...baseEnv, JWT_ACCESS_SECRET: placeholder })).toThrow(/placeholder/);
+  });
+
+  it('should allow a placeholder JWT secret outside production', () => {
+    const placeholder = 'change-me-change-me-change-me-change-me';
+
+    expect(() =>
+      parseEnv({ ...baseEnv, NODE_ENV: 'development', JWT_ACCESS_SECRET: placeholder }),
+    ).not.toThrow();
+  });
+
+  it('should not trust any proxy by default and accept a hop count', () => {
+    expect(parseEnv(baseEnv).TRUST_PROXY).toBe(0);
+    expect(parseEnv({ ...baseEnv, TRUST_PROXY: '1' }).TRUST_PROXY).toBe(1);
+    expect(() => parseEnv({ ...baseEnv, TRUST_PROXY: '-1' })).toThrow(/TRUST_PROXY/);
+  });
 });
