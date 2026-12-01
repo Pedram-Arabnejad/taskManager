@@ -21,8 +21,9 @@ control, with layer boundaries enforced by ESLint.
   100 kb body limit, and one documented error envelope for every failure.
 - Liveness and readiness probes (`/health`, `/health/ready`).
 - Swagger UI at `/docs`, generated from the committed `openapi.yaml`.
-- 205 tests: domain and use cases against in-memory fakes, HTTP suites through supertest, the
-  argon2 and JWT adapters, and the Prisma repositories against a real Postgres.
+- 215 tests: domain and use cases against in-memory fakes, HTTP suites through supertest, the
+  argon2 and JWT adapters, the Prisma repositories against a real Postgres, and a full
+  HTTP-to-PostgreSQL flow (register, rotation and reuse, ownership, RBAC, cascade).
 
 ## Architecture
 
@@ -159,7 +160,8 @@ Errors always look like:
   leak cannot be replayed.
 - **Rotation** — every refresh revokes the presented token and issues a new pair
   (`revokedAt`, `replacedById`). Presenting an already revoked token is reuse: all of that user's
-  tokens are revoked and the request fails with `401 REFRESH_TOKEN_REUSED`.
+  tokens are revoked and the request fails with `401 REFRESH_TOKEN_REUSED`. The revoke is an atomic
+  compare-and-set, so two concurrent refreshes with the same token cannot both succeed.
 - **Roles** — `USER` (default) and `ADMIN`. `authenticate` proves identity (401), `authorize` checks
   the role (403). Ownership is checked in the use cases and answers 404.
 
@@ -167,12 +169,13 @@ Errors always look like:
 
 ```bash
 pnpm test              # unit: domain + use cases with fakes
-pnpm test:integration  # HTTP suites through supertest (in-memory adapters)
 
+# Everything below needs Postgres (the compose db service needs JWT_ACCESS_SECRET from .env)
 docker compose up -d db                     # Postgres, also creates taskflow_test
 $env:DATABASE_URL="postgresql://app:app@localhost:5432/taskflow_test"   # PowerShell; use export on bash
 pnpm prisma:deploy     # apply migrations to the test database
 pnpm test:db           # Prisma repositories against real Postgres
+pnpm test:integration  # HTTP suites: in-memory adapters, plus postgres-flow against real Postgres
 pnpm test:cov          # everything above + coverage thresholds
 ```
 
@@ -211,8 +214,10 @@ Full list with rationale in [`docs/DECISIONS.md`](docs/DECISIONS.md). The short 
 
 Known limitations, stated honestly:
 
-- The HTTP suites use in-memory adapters; Postgres is covered at the repository level
-  (`tests/database`), not by a full HTTP-to-database end-to-end run.
+- Most HTTP suites use in-memory adapters for speed; one suite (`postgres-flow.e2e-spec.ts`)
+  runs the production container end to end against Postgres, but it does not repeat every endpoint.
+- The rate limiter keeps its counters in memory, so limits are per instance. Use a shared store
+  (for example Redis) before running more than one replica.
 - No Redis or queue: this project does not need them, and adding them would be out of scope.
 - Refresh tokens are stored hashed but not encrypted; rotation plus reuse detection is what keeps
   the window small.
@@ -221,7 +226,7 @@ Known limitations, stated honestly:
 
 1. `docker compose` based e2e job that runs the phase-8 check (clean clone → `/health/ready`) on
    every pull request.
-2. A small HTTP-to-Postgres smoke suite on top of the repository tests.
+2. A shared rate-limit store (Redis) for multi-instance deployments.
 3. Request-level traces: propagate `x-request-id` to logs and responses (already done) plus metrics.
 4. Password change and account deletion endpoints, with session revocation on password change.
 5. Optional: Redis-backed rate limiting for multi-instance deployments.

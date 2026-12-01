@@ -49,8 +49,14 @@ export class RefreshSession {
 
     const session = await this.sessionIssuer.issue(user.id, user.role);
 
-    stored.revoke(session.refreshTokenId);
-    await this.refreshTokens.revoke(stored);
+    // Claim the presented token atomically. If a concurrent request already did,
+    // this one is a replay: drop every session (including the pair just issued).
+    const claimed = await this.refreshTokens.revokeIfActive(stored.id, session.refreshTokenId);
+
+    if (!claimed) {
+      await this.refreshTokens.revokeAllForUser(stored.userId);
+      throw new RefreshTokenReusedError();
+    }
 
     return session.tokens;
   }

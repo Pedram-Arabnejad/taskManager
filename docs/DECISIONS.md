@@ -133,3 +133,27 @@ bulk revocation, and the `ON DELETE CASCADE` rules from the schema. Mocking Pris
 prove the mock; this proves the SQL. CI runs them inside `pnpm test:cov` against the
 `postgres:16` service container, after `prisma migrate deploy`, which also checks the committed
 migration (D8) on every push.
+
+## D19 — Refresh rotation claims the old token with one conditional UPDATE
+
+The first version read the token, issued a new pair and then revoked the old one in separate
+steps, so two concurrent refreshes with the same token could both succeed. Rotation now calls
+`RefreshTokenRepository.revokeIfActive`, a compare-and-set (`UPDATE ... WHERE id = ? AND
+revoked_at IS NULL`) that reports whether this caller won. The loser is treated as a replay: every
+session of the user is revoked and the answer is `401 REFRESH_TOKEN_REUSED`. A unit test
+(in-memory fake) and a Postgres test (8 parallel callers, exactly one wins) cover it.
+
+## D20 — One HTTP suite runs against the real container and Postgres
+
+`tests/integration/postgres-flow.e2e-spec.ts` wires the production container (Prisma repositories,
+argon2id, HS256 JWT) and drives it with supertest: register/login, refresh rotation and reuse,
+concurrent refreshes, ownership (404 for foreign resources), the task status workflow, cascade on
+project delete and admin RBAC. The other HTTP suites keep in-memory adapters so they stay fast and
+isolate HTTP behaviour; the spec asks for real Postgres at this level, so this suite closes that gap.
+
+## D21 — Compose requires the signing secret and keeps Postgres on loopback
+
+`docker-compose.yml` no longer carries a fallback `JWT_ACCESS_SECRET`: a published default would let
+anyone forge tokens for a deployment that forgot to set it. The variable is now required
+(Compose's required-variable form with an error message), so compose fails with a clear message instead. The dev Postgres port
+is published on `127.0.0.1` only. The README quick start already copies `.env.example` to `.env`.
